@@ -25,6 +25,7 @@
 | `UUID` | ✅ | 无 | 节点 UUID，自己生成一个（`cat /proc/sys/kernel/random/uuid`） |
 | `WS_PATH` | | `/ray` | 秘密路径，**务必改**成别人猜不到的，如 `/a8f3-media-stream` |
 | `PORT` | | `3000` | 容器对外端口（平台要求多少就填多少） |
+| `DATA_DIR` | | 空 | 可选。根文件系统只读时（如 Deplexo）设为 `/tmp`，配置写到 `/tmp/sing-box/config.json`、站点写到 `/tmp/site`；不设则沿用 `/etc/sing-box` 和 `/srv/site` |
 
 ## 部署方式一：Docker 镜像（平台选「Deploy a Docker image」）
 

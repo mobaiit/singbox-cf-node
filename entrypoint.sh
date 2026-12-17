@@ -33,8 +33,21 @@ PORT="${PORT:-3000}"
 SUB_PATH="/${UUID}"
 export WS_PATH PORT SUB_PATH
 
-mkdir -p /etc/sing-box
-cat > /etc/sing-box/config.json <<EOF
+# Optional single env var to relocate generated files on platforms with a
+# read-only root filesystem (for example Deplexo):
+#   DATA_DIR=/tmp  -> config at /tmp/sing-box/config.json, site at /tmp/site
+if [ -n "${DATA_DIR:-}" ]; then
+  DATA_DIR="${DATA_DIR%/}"
+  CONFIG_DIR="${DATA_DIR}/sing-box"
+  SITE_DIR="${DATA_DIR}/site"
+else
+  CONFIG_DIR="/etc/sing-box"
+  SITE_DIR="/srv/site"
+fi
+export SITE_DIR
+
+mkdir -p "$CONFIG_DIR"
+cat > "$CONFIG_DIR/config.json" <<EOF
 {
   "log": { "level": "info", "timestamp": true },
   "inbounds": [
@@ -55,13 +68,13 @@ EOF
 # Render the subscription page under the secret suffix (a plain static page,
 # indistinguishable from a blog sub-page; it assembles the link in the
 # browser from the current host + the baked-in UUID/WS path).
-mkdir -p "/srv/site${SUB_PATH}"
+mkdir -p "${SITE_DIR}${SUB_PATH}"
 sed -e "s/__UUID__/${UUID}/g" -e "s|__WS_PATH__|${WS_PATH}|g" \
-  /app/sub-template.html > "/srv/site${SUB_PATH}/index.html"
+  /app/sub-template.html > "${SITE_DIR}${SUB_PATH}/index.html"
 
 echo "starting sing-box (loopback) + caddy on :${PORT}, ws path ${WS_PATH}"
 echo "subscription page ready (its path is /<your UUID>)"
-sing-box run -c /etc/sing-box/config.json &
+sing-box run -c "$CONFIG_DIR/config.json" &
 SB_PID=$!
 trap 'kill $SB_PID 2>/dev/null || true' TERM INT EXIT
 exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile

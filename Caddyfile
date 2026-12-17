@@ -4,7 +4,7 @@
 }
 
 :{$PORT:3000} {
-	root * /srv/site
+	root * {$SITE_DIR:/srv/site}
 
 	@ws path {$WS_PATH:/ray}
 	reverse_proxy @ws 127.0.0.1:10000
