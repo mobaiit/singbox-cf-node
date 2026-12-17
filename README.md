@@ -26,7 +26,7 @@
 | `WS_PATH` | | `/ray` | 秘密路径，**务必改**成别人猜不到的，如 `/a8f3-media-stream` |
 | `PORT` | | `3000` | 容器对外端口（平台要求多少就填多少） |
 | `DATA_DIR` | | 空 | 可选。根文件系统只读时（如 Deplexo）设为 `/tmp`，配置写到 `/tmp/sing-box/config.json`、站点写到 `/tmp/site`；不设则沿用 `/etc/sing-box` 和 `/srv/site` |
-| `CFIP` | | 空 | 可选。订阅链接里的 `server` 地址，填 Cloudflare 优选地址（如 `saas.sin.fan`）或优选 IP；`sni`/`host` 仍用应用域名。不设则用应用域名 |
+| `CFIP` | | `saas.sin.fan` | 订阅链接里的 `server` 地址，默认 Cloudflare 优选地址；填优选 IP 或域名即可。设为空字符串可禁用（直连 host）；`sni`/`host` 仍用应用/Argo 域名 |
 | `CFPORT` | | `443` | 可选。配合 `CFIP` 使用的端口 |
 | `ARGO` | | `true` | 是否启用 Cloudflare Argo 隧道，默认启用；设为 `false` 则不启动 cloudflared，走平台域名直连 |
 | `ARGO_DOMAIN` | | 空 | 可选。固定隧道的公网域名（使用 `ARGO_AUTH` 时必须设置） |

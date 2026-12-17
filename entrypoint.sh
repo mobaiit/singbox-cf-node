@@ -29,9 +29,10 @@ if [ "$WS_PATH" = "/${UUID}" ]; then
 fi
 PORT="${PORT:-3000}"
 
-# Optional Cloudflare preferred entry. Only affects the generated client link:
+# Cloudflare preferred entry. Only affects the generated client link:
 # CFIP is the address the client connects to, while SNI/Host stay the app domain.
-CFIP=$(printf '%s' "${CFIP:-}" | tr -cd 'A-Za-z0-9.-')
+# Default saas.sin.fan; set CFIP to an empty string to disable it (direct host).
+CFIP=$(printf '%s' "${CFIP-saas.sin.fan}" | tr -cd 'A-Za-z0-9.-')
 CFPORT=$(printf '%s' "${CFPORT:-443}" | tr -cd '0-9')
 [ -z "$CFPORT" ] && CFPORT="443"
 
