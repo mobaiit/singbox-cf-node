@@ -24,6 +24,9 @@ case "$WS_PATH" in
 esac
 WS_PATH=$(printf '%s' "$WS_PATH" | tr -cd 'A-Za-z0-9/._-')
 [ -z "$WS_PATH" ] && WS_PATH="/ray"
+if [ "$WS_PATH" = "/${UUID}" ]; then
+  echo "WARN: WS_PATH equals /<UUID>; the subscription page will be shadowed by the WebSocket route. Use a different WS_PATH." >&2
+fi
 PORT="${PORT:-3000}"
 
 # Optional Cloudflare preferred entry. Only affects the generated client link:
@@ -51,6 +54,13 @@ else
   SITE_DIR="/srv/site"
 fi
 export SITE_DIR
+
+# When the site root is relocated (DATA_DIR), bring the decoy site along so
+# "/" still serves the normal-looking page instead of a 404.
+if [ "$SITE_DIR" != "/srv/site" ]; then
+  mkdir -p "$SITE_DIR"
+  cp -a /srv/site/. "$SITE_DIR"/
+fi
 
 mkdir -p "$CONFIG_DIR"
 cat > "$CONFIG_DIR/config.json" <<EOF

@@ -30,6 +30,8 @@
 | `CFPORT` | | `443` | 可选。配合 `CFIP` 使用的端口 |
 
 > 订阅链接的 WebSocket 路径会自动附加 `?ed=2560`（early data，xray / v2rayN 系客户端支持）。sing-box 系客户端不解析该参数，需要在客户端里去掉 `?ed=2560`。
+>
+> `WS_PATH` 不要设成 `/<UUID>`，否则会和订阅页面路径冲突：浏览器打开 `/<UUID>` 会被当成 WebSocket 请求反代给 sing-box，页面无法显示。
 
 ## 部署方式一：Docker 镜像（平台选「Deploy a Docker image」）
 
