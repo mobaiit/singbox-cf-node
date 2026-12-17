@@ -81,12 +81,12 @@ cat > "$CONFIG_DIR/config.json" <<EOF
 }
 EOF
 
-# Optional Cloudflare Argo tunnel.
-#   ARGO=true                      enable Argo
+# Optional Cloudflare Argo tunnel (enabled by default).
+#   ARGO=true                      enable Argo (default)
+#   ARGO=false                     disable Argo, serve directly through the platform domain
 #   ARGO_DOMAIN / ARGO_AUTH        fixed token tunnel (ARGO_DOMAIN is the public hostname)
 #   ARGO=true without ARGO_AUTH    quick tunnel (random *.trycloudflare.com hostname)
-# Without ARGO the app is served directly through the platform's own domain.
-ARGO_ON=$(printf '%s' "${ARGO:-false}" | tr 'A-Z' 'a-z')
+ARGO_ON=$(printf '%s' "${ARGO:-true}" | tr 'A-Z' 'a-z')
 
 echo "starting sing-box (loopback), ws path ${WS_PATH}"
 sing-box run -c "$CONFIG_DIR/config.json" &

@@ -28,11 +28,11 @@
 | `DATA_DIR` | | 空 | 可选。根文件系统只读时（如 Deplexo）设为 `/tmp`，配置写到 `/tmp/sing-box/config.json`、站点写到 `/tmp/site`；不设则沿用 `/etc/sing-box` 和 `/srv/site` |
 | `CFIP` | | 空 | 可选。订阅链接里的 `server` 地址，填 Cloudflare 优选地址（如 `saas.sin.fan`）或优选 IP；`sni`/`host` 仍用应用域名。不设则用应用域名 |
 | `CFPORT` | | `443` | 可选。配合 `CFIP` 使用的端口 |
-| `ARGO` | | `false` | 可选。设为 `true` 启用 Cloudflare Argo 隧道，用于平台域名不在 Cloudflare 上、又想要 CFIP 优选的场景；不启用则走平台域名直连 |
+| `ARGO` | | `true` | 是否启用 Cloudflare Argo 隧道，默认启用；设为 `false` 则不启动 cloudflared，走平台域名直连 |
 | `ARGO_DOMAIN` | | 空 | 可选。固定隧道的公网域名（使用 `ARGO_AUTH` 时必须设置） |
 | `ARGO_AUTH` | | 空 | 可选。固定隧道的 Token；设置后走 token 隧道，不设则 `ARGO=true` 走 quick tunnel（随机 `*.trycloudflare.com` 域名） |
 
-> 三种用法：① 平台域名本身在 Cloudflare 上（如 Deplexo）→ 只设 `CFIP=saas.sin.fan`，不用 Argo；② 平台域名不在 CF 上（如 Fly）→ `ARGO=true`（quick tunnel）或 `ARGO_DOMAIN`+`ARGO_AUTH`（固定隧道），再配合 `CFIP` 优选；③ 不想用 CFIP → 不设 `CFIP`，直连平台域名（或 Argo 域名）。
+> 三种用法：① 默认 `ARGO=true`：quick tunnel 自动生成 `*.trycloudflare.com` 入口，配合 `CFIP=saas.sin.fan` 即可优选；② 固定隧道：`ARGO=true` + `ARGO_DOMAIN` + `ARGO_AUTH`；③ 平台域名本身在 Cloudflare 上（如 Deplexo）：设 `ARGO=false` + `CFIP=saas.sin.fan`，不用 Argo；不想用 CFIP 就 `ARGO=false` 且不设 `CFIP`，直连平台域名。
 >
 > quick tunnel 每次重启域名都会变，建议用固定隧道；启用 Argo 时 cloudflared 作为第三个进程运行，内存会比直连模式高一些。
 
