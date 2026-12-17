@@ -1,4 +1,4 @@
-# CF + sing-box + 伪装网页的高速 VLESS 节点
+﻿# CF + sing-box + 伪装网页的高速 VLESS 节点
 
 一个容器搞定：**sing-box（VLESS + WebSocket）藏在一个正经网站后面，前面再套 Cloudflare CDN**。
 
@@ -27,7 +27,7 @@
 | Cloudflare 优选地址 | 需要手动把链接里的地址改成优选 IP | 内置 `CFIP`/`CFPORT`，默认 `saas.sin.fan:443`，订阅链接自动使用 |
 | early data | 链接不带 `ed` 参数 | WebSocket 路径自动附加 `?ed=2560`，xray/v2rayN 客户端首包少一个 RTT |
 | Argo 隧道 | 不支持 | 默认 `ARGO=true` 走 quick tunnel；`ARGO_DOMAIN` + `ARGO_AUTH` 用固定隧道；`ARGO=false` 走平台域名直连 |
-| 只读根文件系统 | 配置/站点写死 `/etc/sing-box`、`/srv/site`，在 Deplexo 等平台启动失败 | `DATA_DIR=/tmp` 一个变量迁移配置和站点，伪装站自动复制过去 |
+| 只读根文件系统 | 配置/站点写死 `/etc/sing-box`、`/srv/site`，在只读根文件系统的平台上启动失败 | `DATA_DIR=/tmp` 一个变量迁移配置和站点，伪装站自动复制过去 |
 | 软件版本 | sing-box v1.14.4、Alpine 3.20 | sing-box v1.14.9、Alpine 3.25，并内置 cloudflared |
 | 配置校验 | 仅校验 UUID | 额外清洗 `WS_PATH`；与 `/<UUID>` 冲突时启动警告 |
 | 内存占用 | 未标注 | 实测直连约 23.2MB，开启 Argo 约 31.8MB（增量约 8.6MB） |
@@ -35,7 +35,7 @@
 **适合场景对比**：
 
 - 上游适合：已有托管在 Cloudflare 上的域名、只需要单一直连入口的场景
-- 本项目额外覆盖：① 平台域名不在 Cloudflare 上（如 Fly.io）但想用 CF 优选 → 开 Argo 生成 CF 入口；② 只读文件系统的 PaaS（如 Deplexo）→ `DATA_DIR=/tmp`；③ 不想用 Cloudflare 时 `ARGO=false` 直连平台域名
+- 本项目额外覆盖：① 平台域名不在 Cloudflare 上但想用 CF 优选 → 开 Argo 生成 CF 入口；② 只读文件系统的 PaaS → `DATA_DIR=/tmp`；③ 不想用 Cloudflare 时 `ARGO=false` 直连平台域名
 
 ## 环境变量
 
@@ -44,14 +44,14 @@
 | `UUID` | ✅ | 无 | 节点 UUID，自己生成一个（`cat /proc/sys/kernel/random/uuid`） |
 | `WS_PATH` | | `/ray` | 秘密路径，**务必改**成别人猜不到的，如 `/a8f3-media-stream` |
 | `PORT` | | `3000` | 容器对外端口（平台要求多少就填多少） |
-| `DATA_DIR` | | 空 | 可选。根文件系统只读时（如 Deplexo）设为 `/tmp`，配置写到 `/tmp/sing-box/config.json`、站点写到 `/tmp/site`；不设则沿用 `/etc/sing-box` 和 `/srv/site` |
+| `DATA_DIR` | | 空 | 可选。根文件系统只读时设为 `/tmp`，配置写到 `/tmp/sing-box/config.json`、站点写到 `/tmp/site`；不设则沿用 `/etc/sing-box` 和 `/srv/site` |
 | `CFIP` | | `saas.sin.fan` | 订阅链接里的 `server` 地址，默认 Cloudflare 优选地址；填优选 IP 或域名即可。设为空字符串可禁用（直连 host）；`sni`/`host` 仍用应用/Argo 域名 |
 | `CFPORT` | | `443` | 可选。配合 `CFIP` 使用的端口 |
 | `ARGO` | | `true` | 是否启用 Cloudflare Argo 隧道，默认启用；设为 `false` 则不启动 cloudflared，走平台域名直连 |
 | `ARGO_DOMAIN` | | 空 | 可选。固定隧道的公网域名（使用 `ARGO_AUTH` 时必须设置） |
 | `ARGO_AUTH` | | 空 | 可选。固定隧道的 Token；设置后走 token 隧道，不设则 `ARGO=true` 走 quick tunnel（随机 `*.trycloudflare.com` 域名） |
 
-> 三种用法：① 默认 `ARGO=true`：quick tunnel 自动生成 `*.trycloudflare.com` 入口，配合 `CFIP=saas.sin.fan` 即可优选；② 固定隧道：`ARGO=true` + `ARGO_DOMAIN` + `ARGO_AUTH`；③ 平台域名本身在 Cloudflare 上（如 Deplexo）：设 `ARGO=false` + `CFIP=saas.sin.fan`，不用 Argo；不想用 CFIP 就 `ARGO=false` 且不设 `CFIP`，直连平台域名。
+> 三种用法：① 默认 `ARGO=true`：quick tunnel 自动生成 `*.trycloudflare.com` 入口，配合 `CFIP=saas.sin.fan` 即可优选；② 固定隧道：`ARGO=true` + `ARGO_DOMAIN` + `ARGO_AUTH`；③ 平台域名本身在 Cloudflare 上：设 `ARGO=false` + `CFIP=saas.sin.fan`，不用 Argo；不想用 CFIP 就 `ARGO=false` 且不设 `CFIP`，直连平台域名。
 >
 > quick tunnel 每次重启域名都会变，建议用固定隧道；启用 Argo 时 cloudflared 作为第三个进程运行，内存会比直连模式高一些。
 
@@ -61,7 +61,7 @@
 
 ## 内存占用
 
-在 Deplexo 免费实例（128MB 内存）上的实测常驻内存（各进程 RSS 合计）：
+在 128MB 内存的免费实例上的实测常驻内存（各进程 RSS 合计）：
 
 | 模式 | 进程 | 内存 |
 |---|---|---|

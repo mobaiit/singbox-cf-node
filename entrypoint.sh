@@ -1,4 +1,4 @@
-#!/bin/sh
+﻿#!/bin/sh
 # Render the sing-box config from environment, then run:
 #   sing-box (VLESS+WS) on 127.0.0.1:10000  — never exposed directly
 #   Caddy on :$PORT                          — the public front door
@@ -44,7 +44,7 @@ SUB_PATH="/${UUID}"
 export WS_PATH PORT SUB_PATH
 
 # Optional single env var to relocate generated files on platforms with a
-# read-only root filesystem (for example Deplexo):
+# read-only root filesystem:
 #   DATA_DIR=/tmp  -> config at /tmp/sing-box/config.json, site at /tmp/site
 if [ -n "${DATA_DIR:-}" ]; then
   DATA_DIR="${DATA_DIR%/}"
