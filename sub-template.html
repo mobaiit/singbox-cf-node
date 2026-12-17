@@ -42,7 +42,7 @@
 <script>
   var uuid = "__UUID__";
   var wspath = "__WS_PATH__";
-  var host = location.host;
+  var host = "__LINK_HOST__" || location.host;
   var cfip = "__CFIP__";
   var cfport = "__CFPORT__";
   var server = cfip || host;

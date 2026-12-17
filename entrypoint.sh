@@ -81,17 +81,67 @@ cat > "$CONFIG_DIR/config.json" <<EOF
 }
 EOF
 
+# Optional Cloudflare Argo tunnel.
+#   ARGO=true                      enable Argo
+#   ARGO_DOMAIN / ARGO_AUTH        fixed token tunnel (ARGO_DOMAIN is the public hostname)
+#   ARGO=true without ARGO_AUTH    quick tunnel (random *.trycloudflare.com hostname)
+# Without ARGO the app is served directly through the platform's own domain.
+ARGO_ON=$(printf '%s' "${ARGO:-false}" | tr 'A-Z' 'a-z')
+
+echo "starting sing-box (loopback), ws path ${WS_PATH}"
+sing-box run -c "$CONFIG_DIR/config.json" &
+SB_PID=$!
+
+ARGO_PID=""
+LINK_HOST=""
+case "$ARGO_ON" in
+  true|1|yes)
+    ARGO_DOMAIN=$(printf '%s' "${ARGO_DOMAIN:-}" | tr -cd 'A-Za-z0-9.-')
+    ARGO_AUTH="${ARGO_AUTH:-}"
+    if [ -n "$ARGO_AUTH" ]; then
+      if [ -z "$ARGO_DOMAIN" ]; then
+        echo "WARN: ARGO_AUTH set but ARGO_DOMAIN empty; subscription link will use the request host." >&2
+      fi
+      echo "starting cloudflared (token tunnel)"
+      cloudflared tunnel --edge-ip-version auto --no-autoupdate --protocol http2 \
+        run --token "$ARGO_AUTH" >/dev/null 2>&1 &
+      ARGO_PID=$!
+      LINK_HOST="$ARGO_DOMAIN"
+    else
+      ARGO_LOG="$CONFIG_DIR/argo.log"
+      rm -f "$ARGO_LOG"
+      echo "starting cloudflared (quick tunnel)"
+      cloudflared tunnel --edge-ip-version auto --no-autoupdate --protocol http2 \
+        --logfile "$ARGO_LOG" --loglevel info --url "http://127.0.0.1:${PORT}" >/dev/null 2>&1 &
+      ARGO_PID=$!
+      i=0
+      while [ "$i" -lt 30 ]; do
+        if [ -f "$ARGO_LOG" ]; then
+          LINK_HOST=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' "$ARGO_LOG" | head -n 1 | sed 's#https://##' || true)
+          [ -n "$LINK_HOST" ] && break
+        fi
+        sleep 1
+        i=$((i + 1))
+      done
+      if [ -n "$LINK_HOST" ]; then
+        echo "argo quick tunnel host: ${LINK_HOST}"
+      else
+        echo "WARN: quick tunnel hostname not found; subscription link will use the request host." >&2
+      fi
+    fi
+    ;;
+esac
+
 # Render the subscription page under the secret suffix (a plain static page,
 # indistinguishable from a blog sub-page; it assembles the link in the
-# browser from the current host + the baked-in UUID/WS path).
+# browser from the baked-in host + UUID/WS path).
 mkdir -p "${SITE_DIR}${SUB_PATH}"
 sed -e "s/__UUID__/${UUID}/g" -e "s|__WS_PATH__|${WS_PATH}|g" \
   -e "s|__CFIP__|${CFIP}|g" -e "s|__CFPORT__|${CFPORT}|g" \
+  -e "s|__LINK_HOST__|${LINK_HOST}|g" \
   /app/sub-template.html > "${SITE_DIR}${SUB_PATH}/index.html"
 
-echo "starting sing-box (loopback) + caddy on :${PORT}, ws path ${WS_PATH}"
+echo "starting caddy on :${PORT}, ws path ${WS_PATH}"
 echo "subscription page ready (its path is /<your UUID>)"
-sing-box run -c "$CONFIG_DIR/config.json" &
-SB_PID=$!
-trap 'kill $SB_PID 2>/dev/null || true' TERM INT EXIT
+trap 'kill $SB_PID 2>/dev/null || true; [ -n "$ARGO_PID" ] && kill "$ARGO_PID" 2>/dev/null || true' TERM INT EXIT
 exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
