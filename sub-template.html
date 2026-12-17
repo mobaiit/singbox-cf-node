@@ -32,7 +32,7 @@
     <summary>Parameters</summary>
     <table>
       <tr><td>Server</td><td id="srv">—</td></tr>
-      <tr><td>Port</td><td>443</td></tr>
+      <tr><td>Port</td><td id="port">443</td></tr>
       <tr><td>UUID</td><td>__UUID__</td></tr>
       <tr><td>Transport</td><td>WebSocket (TLS)</td></tr>
       <tr><td>WS path</td><td>__WS_PATH__</td></tr>
@@ -43,10 +43,15 @@
   var uuid = "__UUID__";
   var wspath = "__WS_PATH__";
   var host = location.host;
-  var link = "vless://" + uuid + "@" + host + ":443?encryption=none&security=tls&sni=" + host +
-             "&type=ws&host=" + host + "&path=" + encodeURIComponent(wspath) + "#Cloady-Node";
+  var cfip = "__CFIP__";
+  var cfport = "__CFPORT__";
+  var server = cfip || host;
+  var port = cfport || "443";
+  var link = "vless://" + uuid + "@" + server + ":" + port + "?encryption=none&security=tls&sni=" + host +
+             "&type=ws&host=" + host + "&path=" + encodeURIComponent(wspath + "?ed=2560") + "#Cloady-Node";
   document.getElementById("link").textContent = link;
-  document.getElementById("srv").textContent = host;
+  document.getElementById("srv").textContent = server;
+  document.getElementById("port").textContent = port;
   document.getElementById("copy").addEventListener("click", function () {
     var done = function (btn) { btn.textContent = "Copied ✓"; };
     var btn = this;

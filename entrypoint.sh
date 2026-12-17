@@ -26,6 +26,12 @@ WS_PATH=$(printf '%s' "$WS_PATH" | tr -cd 'A-Za-z0-9/._-')
 [ -z "$WS_PATH" ] && WS_PATH="/ray"
 PORT="${PORT:-3000}"
 
+# Optional Cloudflare preferred entry. Only affects the generated client link:
+# CFIP is the address the client connects to, while SNI/Host stay the app domain.
+CFIP=$(printf '%s' "${CFIP:-}" | tr -cd 'A-Za-z0-9.-')
+CFPORT=$(printf '%s' "${CFPORT:-443}" | tr -cd '0-9')
+[ -z "$CFPORT" ] && CFPORT="443"
+
 # Subscription page path: the UUID itself is the suffix — it is already the
 # node's key, so there is nothing extra to set or remember. Whoever opens
 # https://<host>/<UUID> gets a page that assembles the full vless:// import
@@ -70,6 +76,7 @@ EOF
 # browser from the current host + the baked-in UUID/WS path).
 mkdir -p "${SITE_DIR}${SUB_PATH}"
 sed -e "s/__UUID__/${UUID}/g" -e "s|__WS_PATH__|${WS_PATH}|g" \
+  -e "s|__CFIP__|${CFIP}|g" -e "s|__CFPORT__|${CFPORT}|g" \
   /app/sub-template.html > "${SITE_DIR}${SUB_PATH}/index.html"
 
 echo "starting sing-box (loopback) + caddy on :${PORT}, ws path ${WS_PATH}"
