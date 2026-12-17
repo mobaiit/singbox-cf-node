@@ -1,4 +1,4 @@
-﻿#!/bin/sh
+#!/bin/sh
 # Render the sing-box config from environment, then run:
 #   sing-box (VLESS+WS) on 127.0.0.1:10000  — never exposed directly
 #   Caddy on :$PORT                          — the public front door
