@@ -18,6 +18,25 @@
                                                               VLESS + WS 出站直连
 ```
 
+## 与上游项目的区别
+
+本项目基于 [KJGX66F/singbox-cf-node](https://github.com/KJGX66F/singbox-cf-node) 改进，保持相同的轻量架构（Caddy + sing-box，无 Node.js），主要新增：
+
+| 能力 | 上游 KJGX66F | 本项目 |
+|---|---|---|
+| Cloudflare 优选地址 | 需要手动把链接里的地址改成优选 IP | 内置 `CFIP`/`CFPORT`，默认 `saas.sin.fan:443`，订阅链接自动使用 |
+| early data | 链接不带 `ed` 参数 | WebSocket 路径自动附加 `?ed=2560`，xray/v2rayN 客户端首包少一个 RTT |
+| Argo 隧道 | 不支持 | 默认 `ARGO=true` 走 quick tunnel；`ARGO_DOMAIN` + `ARGO_AUTH` 用固定隧道；`ARGO=false` 走平台域名直连 |
+| 只读根文件系统 | 配置/站点写死 `/etc/sing-box`、`/srv/site`，在 Deplexo 等平台启动失败 | `DATA_DIR=/tmp` 一个变量迁移配置和站点，伪装站自动复制过去 |
+| 软件版本 | sing-box v1.14.4、Alpine 3.20 | sing-box v1.14.9、Alpine 3.25，并内置 cloudflared |
+| 配置校验 | 仅校验 UUID | 额外清洗 `WS_PATH`；与 `/<UUID>` 冲突时启动警告 |
+| 内存占用 | 未标注 | 实测直连约 23.2MB，开启 Argo 约 31.8MB（增量约 8.6MB） |
+
+**适合场景对比**：
+
+- 上游适合：已有托管在 Cloudflare 上的域名、只需要单一直连入口的场景
+- 本项目额外覆盖：① 平台域名不在 Cloudflare 上（如 Fly.io）但想用 CF 优选 → 开 Argo 生成 CF 入口；② 只读文件系统的 PaaS（如 Deplexo）→ `DATA_DIR=/tmp`；③ 不想用 Cloudflare 时 `ARGO=false` 直连平台域名
+
 ## 环境变量
 
 | 变量 | 必填 | 默认 | 说明 |
