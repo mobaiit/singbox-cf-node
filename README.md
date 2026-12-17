@@ -40,6 +40,17 @@
 >
 > `WS_PATH` 不要设成 `/<UUID>`，否则会和订阅页面路径冲突：浏览器打开 `/<UUID>` 会被当成 WebSocket 请求反代给 sing-box，页面无法显示。
 
+## 内存占用
+
+在 Deplexo 免费实例（128MB 内存）上的实测常驻内存（各进程 RSS 合计）：
+
+| 模式 | 进程 | 内存 |
+|---|---|---|
+| `ARGO=false`（直连） | Caddy + sing-box | 约 **23.2MB** |
+| `ARGO=true`（Argo quick tunnel） | Caddy + sing-box + cloudflared | 约 **31.8MB** |
+
+Argo 隧道带来的增量约 **8.6MB**，在 128MB 的免费实例上余量充足。实际数值会随平台、连接数和运行时间略有波动。
+
 ## 部署方式一：Docker 镜像（平台选「Deploy a Docker image」）
 
 镜像用你自己的——本仓库自带 GitHub Actions 工作流，Fork 后自动打包到**你自己的** GHCR，全程不用装 Docker：
